@@ -11,6 +11,10 @@ namespace py = pybind11;
 
 template <typename T>
 void declare_tree(py::module &m, const std::string &name) {
+  using Vec = Eigen::VectorXd;
+  using Id  = typename T::id_t;
+  using Point = typename T::point_t;
+  constexpr int Dim = Point::RowsAtCompileTime;
   py::class_<typename T::DistanceId>(m, (name + "dp").c_str())
       .def(py::init<>())
       .def_readonly("distance", &T::DistanceId::distance)
@@ -20,9 +24,64 @@ void declare_tree(py::module &m, const std::string &name) {
       .def(py::init<>())
       .def("init_tree", &T::init_tree, py::arg("runtime_dimension") = -1,
            py::arg("t_state_space") = typename T::state_space_t())
-      .def("addPoint", &T::addPoint)
+      .def("addPoint",
+           [](T &self,
+              const Eigen::Ref<const Vec> &x,
+              Id id,
+              bool autosplit) {
+             // Dimension check
+             if constexpr (Dim != Eigen::Dynamic) {
+               if (x.size() != Dim) {
+                 throw std::runtime_error(
+                     "addPoint: expected vector of size " +
+                     std::to_string(Dim) +
+                     ", got " + std::to_string(x.size()));
+               }
+             }
+
+             Point p;
+             if constexpr (Dim != Eigen::Dynamic) {
+               // Fixed-size: copy element-wise
+               for (int i = 0; i < Dim; ++i) {
+                 p(i) = x(i);
+               }
+             } else {
+               // Dynamic: resize and copy
+               p = x;
+             }
+
+             self.addPoint(p, id, autosplit);
+           },
+           py::arg("x"),
+           py::arg("id"),
+           py::arg("autosplit") = true)
       .def("search", &T::search)
-      .def("searchKnn", &T::searchKnn)
+      .def("searchKnn",
+           [](const T &self,
+              const Eigen::Ref<const Vec> &x,
+              std::size_t maxPoints) {
+             if constexpr (Dim != Eigen::Dynamic) {
+               if (x.size() != Dim) {
+                 throw std::runtime_error(
+                     "searchKnn: expected vector of size " +
+                     std::to_string(Dim) +
+                     ", got " + std::to_string(x.size()));
+               }
+             }
+
+             Point p;
+             if constexpr (Dim != Eigen::Dynamic) {
+               for (int i = 0; i < Dim; ++i) {
+                 p(i) = x(i);
+               }
+             } else {
+               p = x;
+             }
+
+             return self.searchKnn(p, maxPoints);
+           },
+           py::arg("x"),
+           py::arg("maxPoints"))
       .def("searchBall", &T::searchBall)
       .def("getStateSpace", &T::getStateSpace)
       .def("splitOutstanding", &T::splitOutstanding);
@@ -57,7 +116,8 @@ void declare_state_space_x(py::module &m, const std::string &name) {
       .def(py::init<const std::vector<std::string>>())
       // .def(py::init<>())
       .def("interpolate", &T::interpolate)       // add point
-      .def("set_bounds", &T::set_bounds)         // search
+      // TODO: properly bind set_bounds
+      // .def("set_bounds", &T::set_bounds)         // search
       .def("sample_uniform", &T::sample_uniform) // search
       .def("distance", &T::distance)
       .def("distance_to_rectangle", &T::distance_to_rectangle);

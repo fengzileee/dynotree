@@ -83,7 +83,7 @@ To run a specific example or test, use:
 
 Create wheels with
 ```
-CMAKE_ARGS="-DBUILD_PYTHON_BINDINGS=1" python3 -m build
+CMAKE_ARGS="-DBUILD_PYDYNOTREE=ON" python3 -m build
 ```
 
 The wheels will be located in the `dist/` directory. You can install the wheels with (adjust the package and python version as needed)

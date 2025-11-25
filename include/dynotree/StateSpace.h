@@ -8,8 +8,8 @@
 #include <variant>
 #include <vector>
 
-#include <eigen3/Eigen/Core>
-#include <eigen3/Eigen/Dense>
+#include <Eigen/Core>
+#include <Eigen/Dense>
 
 #include "dynotree_macros.h"
 

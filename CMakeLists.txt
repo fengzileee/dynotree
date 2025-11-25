@@ -15,6 +15,7 @@ project(
 include(GNUInstallDirs)
 
 # Is it required to find eigen here? find_package(Eigen3 REQUIRED)
+find_package(Eigen3 REQUIRED NO_MODULE)
 
 add_library(dynotree INTERFACE)
 add_library(dynotree::dynotree ALIAS dynotree)
