@@ -74,7 +74,6 @@ def is_collision(x: np.ndarray) -> bool:
 
 static = False
 
-print('aha')
 if static:
     tree = dynotree.TreeR2SO2()
     tree.init_tree()
@@ -87,7 +86,6 @@ else:
     state_space.set_bounds(
         [np.array([0, 0]), np.array([])], [np.array([3, 3]), np.array([])]
     )
-print('yeah')
 
 
 fig, ax = plt.subplots()

@@ -1329,7 +1329,6 @@ template <typename Scalar> struct Combined {
 
   void set_bounds(const std::vector<Eigen::VectorXd> &lbs,
                   const std::vector<Eigen::VectorXd> &ubs) {
-
     assert(lbs.size() == ubs.size());
 
     for (size_t i = 0; i < lbs.size(); i++) {
